@@ -2,6 +2,7 @@
 
 Nhật ký thay đổi. 1 dòng / task. Entry > 7 ngày tự dọn; > 30 dòng thì nén thành dòng tóm tắt.
 
+- 2026-12-25: So sánh với CLAUDE.md dự án thật của user (base §1–5 + 9 mục mở rộng). Thêm vendored `self-review` (§8, 3 bảng A/B/C), `write-hld` (§14), `vietnamese-writing` (§13); external `secure-coding` (fork gpaul1999/secure-coding-skill @ b5ba80e, MIT, đã xác minh nội dung). Thêm hướng dẫn 2 chế độ init vs join (catalog, import-skills, README). Convention riêng dự án (Log4j2, PR template, IntelliJ MCP) để lại project, không đưa vào base.
 - 2026-08-15: Ghi chú `harness` (revfactory, orchestration Layer 3) như mục nâng cao tuỳ chọn — không xung đột cứng gstack (khác tầng) nhưng chồng khái niệm "team"; chưa vào core, chưa fork/route.
 - 2026-08-15: Thêm external toolkit `mattpocock` (fork gpaul1999/skills @ 8b78b53) — lọc chỉ nhóm coding-discipline (tdd, diagnosing-bugs, code-review, domain-modeling, codebase-design, research, resolving-merge-conflicts); routing tránh nhóm spec-pipeline trùng spec-kit. Đồng thời vá pin marketingskills v2.6.0→30dbd7f (bản sửa bị sót khỏi PR#1 đã merge).
 - 2026-07-04: Repoint toàn bộ lệnh cài sang fork gpaul1999/* + pin cụ thể (gstack@11de390, taste-skill@06d6028, marketingskills@30dbd7f, playwright@0.0.77, markitdown==0.0.1a4). Review cuối: catalog nhất quán, sẵn sàng v1.0.

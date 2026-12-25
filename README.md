@@ -13,6 +13,13 @@ Agent sẽ đọc skill [`import-skills`](skills/import-skills/SKILL.md), hỏi 
 (vendored + MCP server, external toolkit), rồi ghi routing block vào `CLAUDE.md`/`AGENTS.md` của project.
 Không cần bạn làm thủ công từng bước.
 
+Agent tự nhận ra 1 trong 2 chế độ:
+- **Init** (project mới) — tạo `CLAUDE.md` từ base + `DEVLOG.md`, rồi thêm skill.
+- **Join** (project đã có) — đọc `CLAUDE.md`/`DEVLOG.md` có sẵn trước, **không đè** convention của project,
+  chỉ bổ sung phần còn thiếu và mục skill.
+
+Chi tiết: [`skills/README.md` → "Hai hướng dùng"](skills/README.md#hai-hướng-dùng-init-project-vs-join-existing-project).
+
 ## Cấu trúc
 
 ```

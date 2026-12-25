@@ -29,6 +29,10 @@ Có **2 cơ chế kích hoạt**:
 | Thiết kế module sâu / kiến trúc / domain model | `mattpocock` → `domain-modeling`, `codebase-design` | external | Manual |
 | Điều tra câu hỏi, có trích dẫn nguồn | `mattpocock` → `research` | external | Manual |
 | Xử lý git merge conflict theo intent | `mattpocock` → `resolving-merge-conflicts` | external | Manual |
+| Soát lại diff của chính mình trước khi commit | `self-review` | vendored | **Auto** theo description |
+| Viết HLD / design doc cho lead/PO duyệt | `write-hld` | vendored | **Auto** theo description |
+| Viết tiếng Việt về code/hệ thống (chat, doc, comment) | `vietnamese-writing` | vendored | **Auto** theo description |
+| Code đụng bảo mật (endpoint, input, SQL, auth, upload, secrets, IAM…) | `secure-coding` | external | Auto (nếu copy vào `.claude/skills/`) hoặc manual |
 
 > Chồng lấn `plan→tasks`: gstack vs spec-kit — xem mục cuối. UI: `taste-skill` (code UI có gu) vs
 > `html-anything` (app sinh HTML từ nội dung), khác nhau.
@@ -49,8 +53,10 @@ Nguồn đã **fork về `gpaul1999/*` + pin** (xem mục Supply-chain). Package
 | `marketingskills` | `npx skills add gpaul1999/marketingskills` |
 | `html-anything` | `git clone …/nexu-io/html-anything && pnpm i && pnpm -F @html-anything/next dev` |
 | `mattpocock` | `npx skills add https://github.com/gpaul1999/skills` |
+| `secure-coding` | `npx skills add gpaul1999/secure-coding-skill` (project-local → `.claude/skills/`; thêm `-g` để cài global) |
 
 *(Lệnh chi tiết + lưu ý ở từng mục bên dưới. Yêu cầu: đã fork sang `gpaul1999` — xem Supply-chain.)*
+`self-review`, `write-hld`, `vietnamese-writing`, `import-skills` là markdown thuần — **không cần cài**, chỉ cần nằm trong `.claude/skills/`.
 
 ### Supply-chain: fork + pin (chống repo biến mất / đổi bậy)
 
@@ -70,6 +76,7 @@ tự động reproducible, không lệ thuộc upstream.
 | `gstack` | `garrytan/gstack` | `gpaul1999/gstack` | commit **`11de390`** |
 | `taste-skill` | `leonxlnx/taste-skill` | `gpaul1999/taste-skill` | commit **`06d6028`** |
 | `mattpocock` | `mattpocock/skills` | `gpaul1999/skills` | commit **`8b78b53`** (mới hơn tag `v1.2.3` vài commit) |
+| `secure-coding` | `securityreviewai/secure-coding-skill` | `gpaul1999/secure-coding-skill` | commit **`b5ba80e`** (chưa có release) |
 | `spec-kit` | `github/spec-kit` | *(chưa fork — org lớn, tuỳ chọn)* | tag release |
 | `html-anything` | `nexu-io/html-anything` | *(chưa fork — org, tuỳ chọn)* | tag/commit |
 | `playwright-e2e` | `@playwright/mcp` (npm) | — không cần fork | pin **`@0.0.77`** |
@@ -81,26 +88,40 @@ gh repo fork coreyhaines31/marketingskills --clone=false   # gpaul1999/marketing
 gh repo fork garrytan/gstack               --clone=false   # gpaul1999/gstack          @ 11de390
 gh repo fork leonxlnx/taste-skill          --clone=false   # gpaul1999/taste-skill     @ 06d6028
 gh repo fork mattpocock/skills             --clone=false   # gpaul1999/skills          @ 8b78b53
+gh repo fork securityreviewai/secure-coding-skill --clone=false   # gpaul1999/secure-coding-skill @ b5ba80e
 ```
 Mốc pin (đã verify — mỗi fork đóng băng tại main HEAD của nó; GitHub fork không copy tag nên pin theo commit):
 `gstack=11de390be1be6849eb9a15f91ff4922dd16c589a`, `taste-skill=06d6028b5c623016c59ce8536f578e5a1127b499`,
 `marketingskills=30dbd7f793b86f0ec2f007757b333afac93c24db` (mới hơn tag `v2.6.0`),
-`mattpocock=8b78b531ab965735c5dc74f6f7a219e1e37326df` (mới hơn tag `v1.2.3`). Muốn đúng release thì push tag sang fork thủ công.
+`mattpocock=8b78b531ab965735c5dc74f6f7a219e1e37326df` (mới hơn tag `v1.2.3`),
+`secure-coding=b5ba80ee1d77967a892477b5af4029fe3af7947e`. Muốn đúng release thì push tag sang fork thủ công.
 
 **Quan trọng — đừng bấm "Sync fork"** cho tới khi bạn đã review & muốn cập nhật; giữ fork nguyên = giữ pin.
 Muốn cứng hơn nữa: sau fork, tạo branch/tag đóng băng đúng SHA rồi cài từ đó. Review nội dung skill (gstack,
 taste-skill là owner cá nhân) trước khi tin dùng — skill là chỉ thị agent sẽ chạy.
 
-### Wire vào một project mới
+### Hai hướng dùng: Init project vs Join existing project
 
-Để project mới "refer" tới repo này và agent route đúng:
+| | **Init** — project mới | **Join** — project đã có |
+|---|---|---|
+| `CLAUDE.md` | Copy base `CLAUDE.md` (§1–5) làm nền + tạo `DEVLOG.md`. Thêm convention riêng **khi dự án hình thành**. | **Không đè.** Đọc `CLAUDE.md` + `DEVLOG.md` có sẵn trước. Chỉ **merge** phần base còn thiếu vào; giữ nguyên mọi mục của họ. |
+| Convention (logging, commit/PR template, security, navigation code) | Tự lập, ghi vào `CLAUDE.md` của project. | **Theo của họ.** Không thay bằng mặc định của base. |
+| Skill | Chọn theo stack *dự định*. | Chỉ cài skill **khớp stack hiện có**; project đã có skill cùng chức năng thì giữ bản của họ. |
+| Kỷ luật ưu tiên | `import-skills` → scaffold sạch. | `self-review` + §3 Surgical: đọc declaration trước khi sửa, theo style sẵn có, diff nhỏ. |
 
-1. **Đưa vendored skills vào tầm với của agent** (chọn 1):
-   - Submodule: `git submodule add <repo-url> .agent-skills` rồi symlink/copy `skills/playwright-e2e`,
-     `skills/markitdown` vào `.claude/skills/`.
-   - Hoặc copy trực tiếp 2 thư mục skill đó vào `.claude/skills/`.
-2. **Cài external toolkit** bạn cần theo bảng cài đặt (chỉ cài cái dự án thực sự dùng — *Simplicity First*).
-3. **Dán đoạn sau vào `CLAUDE.md` (Claude Code) hoặc `AGENTS.md` (Codex) của project** để agent biết routing:
+**Tách lớp**: base (`CLAUDE.md` §1–5 + skill phổ quát như `self-review`, `write-hld`, `vietnamese-writing`)
+áp cho **cả hai** hướng. **Convention dự án** (logging lib, PR template, format commit, công cụ navigation,
+security reference theo stack) thuộc `CLAUDE.md` **của từng project** — init thì tự viết, join thì theo cái
+có sẵn. Không đưa convention riêng của một dự án vào base.
+
+### Wire vào project (cả hai hướng)
+
+1. **Đưa vendored skills vào tầm với của agent**: submodule repo này (`git submodule add <repo-url> .agent-skills`)
+   rồi symlink/copy các thư mục cần dùng trong `skills/` vào `.claude/skills/` — hoặc copy trực tiếp.
+   *Join*: bỏ qua skill mà project đã có bản riêng.
+2. **Cài external toolkit** cần dùng theo bảng cài đặt (chỉ cài cái dự án thực sự dùng — *Simplicity First*).
+3. **Dán đoạn sau vào `CLAUDE.md` (Claude Code) hoặc `AGENTS.md` (Codex) của project** để agent biết routing
+   (*Init*: thêm mới; *Join*: thêm mục `## Skills & toolkits`, không sửa mục khác):
 
    ```markdown
    ## Skills & toolkits
@@ -114,6 +135,9 @@ taste-skill là owner cá nhân) trước khi tin dùng — skill là chỉ th�
    - Coding discipline (TDD, debug, review code, thiết kế module, research, merge conflict) → `mattpocock`
      (nhóm: tdd, diagnosing-bugs, code-review, domain-modeling, codebase-design, research, resolving-merge-conflicts).
      TRÁNH nhóm spec-pipeline của mattpocock (to-spec/to-tickets/implement…) — đã có spec-kit.
+   - Trước khi commit thay đổi không tầm thường → `self-review` (auto, 3 bảng A/B/C).
+   - Viết HLD/design doc → `write-hld` (auto). Viết tiếng Việt về code → `vietnamese-writing` (auto).
+   - Code đụng bảo mật (endpoint, input, SQL, auth, upload, secrets, IAM) → `secure-coding`.
    Chỉ dùng toolkit đã được cài; nếu chưa cài mà cần, báo user cài trước.
    ```
 
@@ -137,6 +161,9 @@ Nội dung thân skill: cô đọng, actionable (đúng tinh thần *Simplicity 
 | [`import-skills`](import-skills/SKILL.md) | Bootstrap catalog này vào project hiện tại: cài skill đã chọn + ghi routing block | Setup |
 | [`playwright-e2e`](playwright-e2e/SKILL.md) | E2E testing & browser automation qua Playwright MCP, có chụp screenshot làm bằng chứng | Test / QA |
 | [`markitdown`](markitdown/SKILL.md) | Chuyển PDF/Word/Excel/PPT/ảnh/audio/HTML… thành Markdown (MarkItDown MCP) để agent đọc được | Đọc tài liệu |
+| [`self-review`](self-review/SKILL.md) | Soát lại diff của mình trước khi commit: 3 bảng A (dữ liệu ngoài & null) / B (error paths) / C (check bị nới lỏng) | Review |
+| [`write-hld`](write-hld/SKILL.md) | Viết HLD cho lead/PO quyết trong 5–10 phút; chi tiết implementation để vào PR | Thiết kế / Doc |
+| [`vietnamese-writing`](vietnamese-writing/SKILL.md) | Viết tiếng Việt: tả hành vi cụ thể, không dịch thuật ngữ tiếng Anh | Doc |
 
 ---
 
@@ -259,6 +286,27 @@ Bộ skill lớn có installer/phụ thuộc riêng. Project cài thẳng từ n
   ```
 - **Lưu ý**: skill trong bộ **phụ thuộc lẫn nhau** (primitive `grilling`, file `CONTEXT.md`, skill `setup-*`)
   → cài cả bộ, đừng vendor lẻ; việc "không thừa" xử lý bằng **routing** (chỉ gọi nhóm ✅), không phải xoá file.
+
+### secure-coding — bảo mật khi viết/review code
+
+- **Nguồn**: fork `https://github.com/gpaul1999/secure-coding-skill` @ `b5ba80e` (upstream
+  `securityreviewai/secure-coding-skill`) · License **MIT**
+- **Là gì**: 1 skill `secure-coding` + **thư mục `references/` theo stack** (15 stack: Java Spring, Django,
+  Flask, FastAPI, Rails, React, Vue, Angular, Go, ASP.NET, C, C++, TypeScript, C#, Terraform). Agent chỉ
+  đọc reference của stack đang làm.
+- **Dùng khi nào**: endpoint mới, xử lý user input, query SQL, auth/authz, CORS/cookie/header, upload file,
+  gọi URL ngoài (SSRF), deserialize, secrets/crypto, IAM/security group (Terraform), review PR đụng bảo mật.
+  Description rất rộng → **tự kích hoạt** cả khi user không nói "security".
+- **Cài / dùng** (từ fork đã pin):
+  ```bash
+  npx skills add gpaul1999/secure-coding-skill        # project-local (.claude/skills/)
+  npx skills add gpaul1999/secure-coding-skill -g     # global
+  ```
+  *Join project*: có thể bỏ bớt reference của stack không dùng — không bắt buộc, vì skill vốn chỉ nạp
+  reference khớp stack (bước "Load only the relevant reference file(s)" trong SKILL.md).
+- **⚠ Thứ tự ưu tiên**: `CLAUDE.md` của project **thắng** gợi ý của skill khi mâu thuẫn — vd. project
+  chọn logging lib khác cái skill nhắc tới; không tự thêm timeout / size limit / rate limit mà skill gợi ý
+  nếu user chưa duyệt.
 
 ### gstack vs spec-kit — chọn cái nào?
 
