@@ -13,6 +13,13 @@ Agent sẽ đọc skill [`import-skills`](skills/import-skills/SKILL.md), hỏi 
 (vendored + MCP server, external toolkit), rồi ghi routing block vào `CLAUDE.md`/`AGENTS.md` của project.
 Không cần bạn làm thủ công từng bước.
 
+Agent tự nhận ra 1 trong 2 chế độ:
+- **Init** (project mới) — tạo `CLAUDE.md` từ base + `DEVLOG.md`, rồi thêm skill.
+- **Join** (project đã có) — đọc `CLAUDE.md`/`DEVLOG.md` có sẵn trước, **không đè** convention của project,
+  chỉ bổ sung phần còn thiếu và mục skill.
+
+Chi tiết: [`skills/README.md` → "Hai hướng dùng"](skills/README.md#hai-hướng-dùng-init-project-vs-join-existing-project).
+
 ## Cấu trúc
 
 ```
@@ -34,9 +41,9 @@ Danh mục đầy đủ: [`skills/README.md`](skills/README.md).
 ## Project mới "refer" tới repo này thế nào
 
 ### Claude Code
-- **Vendored skills**: đóng gói repo thành plugin và `/plugin install` (thêm khi đã có skill vendored đầu tiên),
-  hoặc clone repo vào `.claude/skills/`.
-- **External toolkits**: cài theo lệnh ghi trong catalog (thường cài global vào `~/.claude/skills/`).
+- **Vendored skills**: submodule repo này rồi symlink/copy từng thư mục trong `skills/` vào `.claude/skills/`
+  (mỗi skill phải nằm ngay dưới `.claude/skills/<tên>/`). Chưa đóng gói plugin.
+- **External toolkits**: cài theo lệnh trong catalog (từ fork đã pin; bộ nào cho chọn thì chỉ cài skill cần).
 
 ### Codex / agent khác
 - Thêm repo này làm **git submodule**, rồi trong `AGENTS.md`/`CLAUDE.md` của project trỏ tới
