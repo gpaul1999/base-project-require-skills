@@ -18,26 +18,45 @@ Có **2 cơ chế kích hoạt**:
 |---|---|---|---|
 | Chạy E2E test / automation browser / chụp screenshot | `playwright-e2e` | vendored | **Auto** theo description |
 | Đọc nội dung file PDF/Word/Excel/PPT/ảnh/audio… | `markitdown` | vendored | **Auto** theo description |
-| Chốt *"build gì & vì sao"*, product judgment, ship nhanh (Claude Code) | `gstack` | external | Manual: `/office-hours`, `/plan-*`, `/ship`, `/retro` |
+| Chốt *"build gì & vì sao"*, product judgment, ship nhanh (Claude Code) | `gstack` | external | Lệnh `/office-hours`, `/plan-*`, `/ship`, `/retro` (skill gstack cũng tự kích hoạt được — xem Phân vai) |
 | Triển khai feature có kỷ luật, spec→code (kể cả **Codex**) | `spec-kit` | external | Manual: `/speckit.specify → plan → tasks → implement` |
-| Làm UI landing/portfolio/redesign "có gu" | `taste-skill` | external | Auto (nếu copy vào `.claude/skills/`) hoặc manual |
-| Việc marketing/growth (CRO, copy, SEO, ads…) | `marketingskills` | external | Manual: `/cro`, `/copywriting`, `/seo`… |
+| Làm UI landing/portfolio/redesign "có gu" | `taste-skill` → `design-taste-frontend` | external | **Auto** theo description |
+| Việc marketing/growth (CRO, copy, SEO, ads…) | `marketingskills` | external | **Auto** theo description (hoặc gọi `/cro`, `/copywriting`…) |
 | Biến nội dung/dữ liệu → HTML/deck/social-card | `html-anything` | tool | Chạy app riêng (localhost) |
-| Viết test trước / TDD unit | `mattpocock` → `tdd` | external | Manual |
-| Debug bug khó, bài bản (red→fix) | `mattpocock` → `diagnosing-bugs` | external | Manual |
-| Review code (2 trục: Standards + Spec) | `mattpocock` → `code-review` | external | Manual |
-| Thiết kế module sâu / kiến trúc / domain model | `mattpocock` → `domain-modeling`, `codebase-design` | external | Manual |
-| Điều tra câu hỏi, có trích dẫn nguồn | `mattpocock` → `research` | external | Manual |
-| Xử lý git merge conflict theo intent | `mattpocock` → `resolving-merge-conflicts` | external | Manual |
-| Soát lại diff của chính mình trước khi commit | `self-review` | vendored | **Auto** theo description |
+| Viết test trước / TDD unit | `mattpocock` → `tdd` | external | **Auto** theo description |
+| Debug bug khó, bài bản (red→fix) | `mattpocock` → `diagnosing-bugs` | external | **Auto** theo description |
+| Review nhánh / PR / code người khác (2 trục: Standards + Spec) | `mattpocock` → `code-review` | external | **Auto** theo description |
+| Thiết kế module sâu / kiến trúc / domain model | `mattpocock` → `domain-modeling`, `codebase-design` | external | **Auto** theo description |
+| Điều tra câu hỏi, có trích dẫn nguồn | `mattpocock` → `research` | external | **Auto** theo description |
+| Xử lý git merge conflict theo intent | `mattpocock` → `resolving-merge-conflicts` | external | **Auto** theo description |
+| Tự soát diff mình vừa viết, trước khi commit | `self-review` | vendored | **Auto** theo description |
 | Viết HLD / design doc cho lead/PO duyệt | `write-hld` | vendored | **Auto** theo description |
 | Viết tiếng Việt về code/hệ thống (chat, doc, comment) | `vietnamese-writing` | vendored | **Auto** theo description |
-| Code đụng bảo mật (endpoint, input, SQL, auth, upload, secrets, IAM…) | `secure-coding` | external | Auto (nếu copy vào `.claude/skills/`) hoặc manual |
+| Code đụng bảo mật (endpoint, input, SQL, auth, upload, secrets, IAM…) | `secure-coding` | external | **Auto** theo description |
 
-> Chồng lấn `plan→tasks`: gstack vs spec-kit — xem mục cuối. UI: `taste-skill` (code UI có gu) vs
-> `html-anything` (app sinh HTML từ nội dung), khác nhau.
-> **mattpocock** lấp tầng *coding discipline* (TDD/debug/review/design). **Tránh** dùng nhóm spec-pipeline
-> của nó (`to-spec`, `to-tickets`, `wayfinder`, `implement`, `triage`) — đã có **spec-kit** lo, để không thừa.
+### Phân vai khi nhiều skill cùng làm được 1 việc
+
+Mọi skill đã cài đều **tự kích hoạt được** (gstack cả 59, marketingskills cả 46). Nên quy định sẵn ai làm việc gì
+để agent không chạy 2 skill cho cùng một việc:
+
+| Việc | Mặc định | Skill khác làm được — khi nào mới dùng |
+|---|---|---|
+| Tự soát diff mình vừa viết, trước commit | `self-review` | — |
+| Review nhánh / PR / code người khác | mattpocock `code-review` | gstack `review` — chỉ trong luồng gstack (`/ship`) |
+| Debug bug khó | mattpocock `diagnosing-bugs` | gstack `investigate` — chỉ trong luồng gstack |
+| Test web app trên browser, chụp screenshot | `playwright-e2e` | gstack `qa` / `qa-only` / `browse` — chỉ trong luồng gstack |
+| Bảo mật cho thay đổi đang viết / đang review | `secure-coding` | gstack `cso` — audit bảo mật **cả repo**, chỉ khi user gọi riêng |
+| UI landing/portfolio/redesign | taste-skill `design-taste-frontend` | gstack `design-*` — chỉ trong luồng gstack. mattpocock `prototype`: **không cài** |
+| Từ ý tưởng → spec → tasks | `spec-kit` | gstack `spec` / `/office-hours` — chỉ trong luồng gstack. **Không** chạy 2 pipeline cho cùng 1 feature |
+| HLD để lead/PO duyệt | `write-hld` | gstack `document-generate` / `document-release` = tài liệu cho code/release, mục đích khác |
+| Nội dung → HTML/deck đẹp | `html-anything` | taste-skill = code UI trong project, việc khác |
+
+**Luật chung**: đang chạy theo luồng của gstack (`/office-hours` → … → `/ship` → `/retro`) thì dùng skill của gstack
+cho trọn luồng; ngoài luồng đó dùng cột "Mặc định". `CLAUDE.md` của project có quy định khác thì theo project.
+
+**Dùng chung được, không tranh nhau** (mỗi cái lo một khía cạnh): `vietnamese-writing` đi kèm bất kỳ skill nào
+khi output là tiếng Việt (vd `write-hld` lo cấu trúc HLD, `vietnamese-writing` lo cách viết); `self-review` +
+`secure-coding` khi diff đụng bảo mật (self-review soát cả diff, secure-coding soi lỗi bảo mật theo stack).
 
 ### Bảng cài đặt
 
@@ -49,10 +68,10 @@ Nguồn đã **fork về `gpaul1999/*` + pin** (xem mục Supply-chain). Package
 | `markitdown` | `pip install markitdown-mcp==0.0.1a4` + `claude mcp add markitdown markitdown-mcp` |
 | `gstack` | `git clone …/gpaul1999/gstack ~/.claude/skills/gstack && ./setup` |
 | `spec-kit` | `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git` |
-| `taste-skill` | `npx skills add https://github.com/gpaul1999/taste-skill` |
+| `taste-skill` | `npx skills add https://github.com/gpaul1999/taste-skill --skill "design-taste-frontend"` (chỉ skill chính) |
 | `marketingskills` | `npx skills add gpaul1999/marketingskills` |
 | `html-anything` | `git clone …/nexu-io/html-anything && pnpm i && pnpm -F @html-anything/next dev` |
-| `mattpocock` | `npx skills add https://github.com/gpaul1999/skills` |
+| `mattpocock` | Chỉ 7 skill ✅, mỗi skill 1 lệnh `npx skills add https://github.com/gpaul1999/skills --skill "<tên>"` (vòng lặp sẵn ở mục mattpocock) |
 | `secure-coding` | `npx skills add gpaul1999/secure-coding-skill` (project-local → `.claude/skills/`; thêm `-g` để cài global) |
 
 *(Lệnh chi tiết + lưu ý ở từng mục bên dưới. Yêu cầu: đã fork sang `gpaul1999` — xem Supply-chain.)*
@@ -134,7 +153,9 @@ có sẵn. Không đưa convention riêng của một dự án vào base.
    - Content → HTML/deck → chạy `html-anything`.
    - Coding discipline (TDD, debug, review code, thiết kế module, research, merge conflict) → `mattpocock`
      (nhóm: tdd, diagnosing-bugs, code-review, domain-modeling, codebase-design, research, resolving-merge-conflicts).
-     TRÁNH nhóm spec-pipeline của mattpocock (to-spec/to-tickets/implement…) — đã có spec-kit.
+     Chỉ cài 7 skill đó; không cài nhóm spec-pipeline (to-spec/to-tickets/implement…) và `prototype`.
+   - Nhiều skill cùng làm được 1 việc → theo bảng "Phân vai" trong catalog: trong luồng gstack dùng skill
+     gstack, ngoài luồng dùng mặc định (vd review PR → mattpocock `code-review`, test browser → `playwright-e2e`).
    - Trước khi commit thay đổi không tầm thường → `self-review` (auto, 3 bảng A/B/C).
    - Viết HLD/design doc → `write-hld` (auto). Viết tiếng Việt về code → `vietnamese-writing` (auto).
    - Code đụng bảo mật (endpoint, input, SQL, auth, upload, secrets, IAM) → `secure-coding`.
@@ -169,13 +190,16 @@ Nội dung thân skill: cô đọng, actionable (đúng tinh thần *Simplicity 
 
 ## External toolkits (tham chiếu, không vendor)
 
-Bộ skill lớn có installer/phụ thuộc riêng. Project cài thẳng từ nguồn để luôn cập nhật.
+Bộ skill lớn có installer/phụ thuộc riêng. Project cài từ **fork đã pin** (xem Supply-chain), không cài
+bản mới nhất của upstream. Bộ nào cho chọn skill thì **chỉ cài skill cần dùng** (`--skill`) để không thừa.
 
 ### gstack — AI Software Factory
 
 - **Nguồn**: fork `https://github.com/gpaul1999/gstack` @ `11de390` (upstream `garrytan/gstack`) · License **MIT**
-- **Là gì**: Toolkit biến Claude Code thành "virtual engineering team" — **23 skills + 8 power tools**
-  phủ trọn vòng đời sản phẩm: **think → plan → build → review → test → ship → reflect**.
+- **Là gì**: Toolkit biến Claude Code thành "virtual engineering team" — **59 skill tại bản pin** (đều tự
+  kích hoạt được) phủ trọn vòng đời sản phẩm: **think → plan → build → review → test → ship → reflect**.
+  Nhiều skill trùng việc với skill khác trong catalog (review, debug, QA, security, design, spec) →
+  theo bảng **Phân vai** ở §0.
 - **Dùng ở phase nào**: **Xây dựng tính năng sản phẩm** (planning, review, QA, ship, retro) —
   KHÔNG phải coding thuần. Gọi khi bắt đầu một feature/sprint, cần challenge ý tưởng, review kiến trúc,
   hoặc chuẩn hoá quy trình ship & retro.
@@ -217,24 +241,29 @@ Bộ skill lớn có installer/phụ thuộc riêng. Project cài thẳng từ n
 
 - **Nguồn**: fork `https://github.com/gpaul1999/taste-skill` @ `06d6028` (upstream `leonxlnx/taste-skill`) · License **MIT**
 - **Là gì**: Toolkit design giúp agent tạo **UI có gu, không bị templated/slop** — layout, typography,
-  motion, spacing mạnh hơn. Skill chính `design-taste-frontend` self-contained; có nhiều **biến thể**:
-  `soft`, `minimalist`, `brutalist`, `gpt-taste`, `imagegen-*`, `brandkit`.
+  motion, spacing mạnh hơn. **13 skill** tại bản pin, đều tự kích hoạt: skill chính `design-taste-frontend` (v2)
+  + bản cũ `design-taste-frontend-v1` + các phong cách (`high-end-visual-design`, `minimalist-ui`,
+  `industrial-brutalist-ui`, `gpt-taste`, `stitch-design-taste`, `redesign-existing-projects`) + sinh ảnh
+  (`imagegen-frontend-*`, `brandkit`, `image-to-code`) + `full-output-enforcement`.
 - **Dùng khi nào**: **lúc thiết kế/triển khai UI** — landing page, portfolio, redesign; muốn UI trông
   chủ đích và tinh tế hơn. Có 3 "dial" chỉnh: Design Variance, Motion Intensity, Visual Density.
 - **⚠ Scope giới hạn**: chỉ landing/portfolio/redesign. **KHÔNG** hợp cho dashboard, data table,
   mobile native, realtime collab UI — đừng gọi skill này cho mấy loại đó.
-- **Cài / dùng** (từ fork đã pin):
+- **Cài / dùng** (từ fork đã pin) — **chỉ skill chính**:
   ```bash
-  npx skills add https://github.com/gpaul1999/taste-skill     # Vercel Agent Skills CLI
+  npx skills add https://github.com/gpaul1999/taste-skill --skill "design-taste-frontend"
   ```
-  Hoặc copy thẳng thư mục skill mong muốn vào `.claude/skills/` (mỗi SKILL.md là markdown standalone).
+  **Không cài cả bộ**: 13 skill cùng tự kích hoạt sẽ tranh nhau — v1 và v2 cùng lúc, nhiều phong cách cùng
+  nhắm landing page, và `full-output-enforcement` tự nhận "dùng cho mọi task cần output đầy đủ" nên bật cả khi
+  đang code việc khác. Cần thêm thì cài **từng cái** có chủ đích (vd 1 phong cách, hoặc `imagegen-frontend-web`
+  khi cần sinh ảnh thiết kế), giữ nhiều nhất 1 skill phong cách.
 - **Lưu ý**: skill rất dài (~15k từ) và đang được maintain (v2 experimental) → **tham chiếu/cài từ nguồn**,
   không copy verbatim vào repo này để tránh drift.
 
 ### marketingskills — bộ skill marketing (CRO, copy, SEO, growth)
 
 - **Nguồn**: fork `https://github.com/gpaul1999/marketingskills` @ `30dbd7f` (upstream `coreyhaines31/marketingskills`, ~36k★) · License **MIT**
-- **Là gì**: **60+ skill marketing** — CRO/onboarding/paywall, copywriting/cold-email/social, SEO/AI-search/
+- **Là gì**: **46 skill marketing** (tại bản pin) — CRO/onboarding/paywall, copywriting/cold-email/social, SEO/AI-search/
   programmatic SEO, ads, analytics/A-B test, churn, pricing, launch, RevOps… Mọi skill đọc chung file nền
   `product-marketing.md` trước khi chạy.
 - **Dùng khi nào**: cần agent làm **việc marketing/growth** — tối ưu landing, viết copy/email, audit SEO,
@@ -268,24 +297,31 @@ Bộ skill lớn có installer/phụ thuộc riêng. Project cài thẳng từ n
 ### mattpocock — kỷ luật engineering (tầng coding)
 
 - **Nguồn**: fork `https://github.com/gpaul1999/skills` @ `8b78b53` (upstream `mattpocock/skills`, Matt Pocock) · License **MIT**
-- **Là gì**: Bộ ~24 skill về **kỷ luật engineering khi code với AI**. Lấp đúng tầng *coding discipline* mà bộ
-  hiện tại thiếu (gstack lo product, spec-kit lo spec→plan).
-- **✅ Chỉ dùng nhóm lấp gap** (đã lọc để không thừa):
+- **Là gì**: Bộ **35 skill** (tại bản pin) về **kỷ luật engineering khi code với AI**. Lấp đúng tầng
+  *coding discipline* mà bộ hiện tại thiếu (gstack lo product, spec-kit lo spec→plan).
+- **✅ Chỉ cài 7 skill lấp gap** (đã lọc để không thừa):
   - `tdd` — red→green→refactor, viết test trước.
   - `diagnosing-bugs` — vòng lặp debug bài bản cho bug khó.
   - `code-review` — review 2 trục (Standards + Spec) qua sub-agent song song.
   - `domain-modeling` + `codebase-design` — dựng domain model, thiết kế module sâu / interface nhỏ.
   - `research` — điều tra câu hỏi theo primary source, xuất Markdown có trích dẫn.
   - `resolving-merge-conflicts` — gỡ git conflict theo intent, từng hunk.
-- **⛔ TRÁNH nhóm trùng** (đã có tool khác lo, dùng sẽ thừa/chồng chéo):
-  `to-spec`, `to-tickets`, `wayfinder`, `implement`, `triage`, `setup-*` → **spec-kit** đã lo pipeline spec→plan→tasks→implement.
-  `prototype` → đã có `taste-skill`/`html-anything`.
-- **Cài / dùng** (từ fork đã pin):
+- **⛔ Không cài** (trùng việc với tool khác):
+  `to-spec`, `to-tickets`, `wayfinder`, `implement`, `triage` → **spec-kit** đã lo pipeline spec→plan→tasks→implement.
+  `prototype` → đã có `taste-skill`/`html-anything` (skill này **tự kích hoạt**, cài vào là tranh việc UI).
+- **Cài / dùng** (từ fork đã pin) — **chỉ 7 skill**, mỗi skill 1 lệnh:
   ```bash
-  npx skills add https://github.com/gpaul1999/skills     # cài cả bộ; chỉ dùng nhóm ✅ theo routing ở §0
+  for s in tdd diagnosing-bugs code-review domain-modeling codebase-design research resolving-merge-conflicts; do
+    npx skills add https://github.com/gpaul1999/skills --skill "$s"
+  done
   ```
-- **Lưu ý**: skill trong bộ **phụ thuộc lẫn nhau** (primitive `grilling`, file `CONTEXT.md`, skill `setup-*`)
-  → cài cả bộ, đừng vendor lẻ; việc "không thừa" xử lý bằng **routing** (chỉ gọi nhóm ✅), không phải xoá file.
+- **Phụ thuộc (đã kiểm tại bản pin)**: 7 skill này **đứng riêng được**. `CONTEXT.md` chỉ đọc nếu có
+  (`domain-modeling` tạo ra nó). `tdd` chỉ dẫn sang `code-review`/`codebase-design` (đều nằm trong 7 skill).
+  `code-review` cần biết issue tracker cho trục *Spec*: nếu thiếu `docs/agents/issue-tracker.md` nó gợi ý
+  chạy `/setup-matt-pocock-skills`. Cần trục Spec thì cài thêm skill đó (chỉ chạy khi gõ lệnh, không tự kích hoạt).
+- Cài cả bộ thì có **15 skill tự kích hoạt** — ngoài 7 skill trên còn 8 skill khác (`prototype`, `wizard`,
+  `grilling`, `writing-for-agents`, `git-guardrails-claude-code`, `setup-pre-commit`, `migrate-to-shoehorn`,
+  `scaffold-exercises`) → dễ tranh việc. Đó là lý do cài chọn lọc.
 
 ### secure-coding — bảo mật khi viết/review code
 
@@ -310,8 +346,8 @@ Bộ skill lớn có installer/phụ thuộc riêng. Project cài thẳng từ n
 
 ### gstack vs spec-kit — chọn cái nào?
 
-Không phải chọn 1 — hai bộ khác trọng tâm & khác agent. Chồng lấn chỉ ở khúc `plan → tasks`;
-**đừng chạy cả hai pipeline plan cùng lúc trên cùng một feature**.
+Không phải chọn 1 — hai bộ khác trọng tâm & khác agent. Chồng lấn ở khúc `spec → plan → tasks` (gstack cũng có
+skill `spec` riêng); **đừng chạy cả hai pipeline cho cùng một feature**.
 
 | Nhu cầu | Dùng |
 |---|---|

@@ -1,6 +1,6 @@
 ---
 name: self-review
-description: Re-read your own diff before committing any nontrivial change, using three checks — data from outside (nullability), error paths, and weakened checks. Use before saying "done"/committing, when the user asks to "self review", "re-check the diff", or "soát lại", and when a change reads external data, adds/changes error handling, or widens a type / removes a validation.
+description: Author's own check of the change you just wrote, before committing it — line-by-line re-read plus three tables (data from outside and nullability, error paths, weakened checks). Use before saying "done" or committing a nontrivial change, or when the user asks to "self review" / "re-check your diff". Not for reviewing a branch, a PR, or someone else's code — use the code-review skill for that.
 ---
 
 # Self-review before shipping

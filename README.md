@@ -41,9 +41,9 @@ Danh mục đầy đủ: [`skills/README.md`](skills/README.md).
 ## Project mới "refer" tới repo này thế nào
 
 ### Claude Code
-- **Vendored skills**: đóng gói repo thành plugin và `/plugin install` (thêm khi đã có skill vendored đầu tiên),
-  hoặc clone repo vào `.claude/skills/`.
-- **External toolkits**: cài theo lệnh ghi trong catalog (thường cài global vào `~/.claude/skills/`).
+- **Vendored skills**: submodule repo này rồi symlink/copy từng thư mục trong `skills/` vào `.claude/skills/`
+  (mỗi skill phải nằm ngay dưới `.claude/skills/<tên>/`). Chưa đóng gói plugin.
+- **External toolkits**: cài theo lệnh trong catalog (từ fork đã pin; bộ nào cho chọn thì chỉ cài skill cần).
 
 ### Codex / agent khác
 - Thêm repo này làm **git submodule**, rồi trong `AGENTS.md`/`CLAUDE.md` của project trỏ tới
